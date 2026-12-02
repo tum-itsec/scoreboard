@@ -3,6 +3,7 @@
 <h3>Submission {{submission['id']}}</h3>
 <div><b>Team:</b> <a href="/teaminfo/{{submission['team_id']}}">{{submission['team']}}</a></div>
 <div><b>Task:</b> <a href="/tasks/{{submission['task_id']}}">#{{submission['task_short']}} - {{submission['task_long']}}</a></div>
+<div><b>Uploaded at:</b> {{ submission["submission_time_formatted"] }}</div>
 <div style="margin-bottom: 1em"><b>Uploader:</b> {{submission['name']}}</div>
 
 {% set maxlen_kib = 16 %}
@@ -10,7 +11,7 @@
 {% set was_truncated = file_content.__len__() > maxlen %}
 <b>File Contents{% if was_truncated %} (truncated to {{maxlen_kib}}KiB){% endif %}:</b>
 <div style="border: 1px solid black; padding: 7px">
-<pre style="overflow: scroll;">
+<pre style="overflow: scroll; white-space: pre-wrap;">
 {{ file_content[:maxlen] + ("\n\n[... truncated]" if was_truncated else "") }}
 </pre>
 </div>

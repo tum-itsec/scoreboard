@@ -50,7 +50,8 @@ def submission_show(submission):
     cur.execute("""
         SELECT *, 
         CASE WHEN tt.teamname IS NULL THEN 'Team ' || tt.team_id ELSE tt.teamname END as team,
-        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name
+        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name,
+        strftime('%d.%m.%Y %H:%M', submission_time, 'unixepoch', 'localtime') AS submission_time_formatted
         FROM task_submissions s 
         LEFT JOIN tasks t USING(task_id)
         LEFT JOIN teams tt USING(team_id)
