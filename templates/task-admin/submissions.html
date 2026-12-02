@@ -1,0 +1,32 @@
+	{% extends "base.html" %}
+{% block addheader %}
+<link rel="stylesheet" href="/static/flatpickr.min.css">
+<script src="/static/flatpickr.min.js"></script>
+{% endblock %}
+{% block content %}
+<h2>Submissions for task #{{task["task_short"]}} {{task["task_long"]}}</h2>
+
+<div style="overflow: auto">
+<table style="margin-top: 20px">
+	<tr>
+		<th>Team</th>
+		<th>Uploader</th>
+		<th>Uploadzeit</th>
+		<th>Uploadname</th>
+		<th>Autograder</th>
+	</tr>
+
+
+
+{% for s in data %}
+	<tr>
+		<td><a href="/teaminfo/{{s["team_id"]}}">{{s["team"]}}</a></td>
+		<td>{{s["name"]}}</td>
+		<td>{{s["submission_time"]|datetime}}</td>
+		<td><a href="/teaminfo/dl/{{s["submission_id"]}}">{{s["original_name"]}}</a></td>
+		<td><a href="/teaminfo/show/{{s["submission_id"]}}">{{AutogradeStatus(s["autograde_result"]).name if s["autograde_result"] else "<not autograded>"}}</a></td>
+	</tr>
+{% endfor %}
+</table>
+</div>
+{% endblock %}

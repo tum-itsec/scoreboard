@@ -10,6 +10,7 @@ import zipfile
 import time
 import markdown
 import subprocess
+from .autograde import AutogradeStatus
 
 markdown_exts = ["markdown.extensions.tables", "markdown.extensions.fenced_code", "markdown.extensions.footnotes", "markdown.extensions.codehilite"]
 try:
@@ -240,9 +241,32 @@ def download_submissions():
                     print(f["filepath"], "not found")
         return send_file(tmpzip.name, as_attachment=True, download_name="submissions.zip")
 
+@bp.get("/submissions/<int:task_id>")
+@tutor_required
+def task_submissions(task_id):
+    cur = get_db().cursor()
+    task = cur.execute("select * from tasks where task_id = ?", (task_id,)).fetchone()
+    cur.execute("""
+        select s.id as submission_id, s.*,
+        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name,
+        CASE WHEN t.teamname IS NULL THEN 'Team ' || t.team_id ELSE t.teamname END as team
+        from task_submissions s
+        left join users u on u.id = s.user_id
+        left join team_members m on m.member_id = u.id
+        left join teams t using (team_id)
+        where task_id = ?
+        order by team_id, submission_time
+    """, (task_id,))
+    return render_template("task-admin/submissions.html", data=cur.fetchall(), task=task, AutogradeStatus=AutogradeStatus)
+
 @bp.route("/delete", methods=["POST"])
 @admin_required
 def task_delete():
+    if request.form.get("confirm", "") != "delete":
+        flash("Deletion needs to be confirmed!", "error")
+        # semi-open redirect... that's okay since we're csrf-safe (hopefully)
+        return redirect(f"/taskadmin/edit/{request.form['tasknum']}")
+
     cur = get_db().cursor()
     cur.execute("SELECT COUNT(*) FROM flag_submissions WHERE task_id=?", (request.form["tasknum"],))
     if cur.fetchone()[0] > 0:

@@ -5,14 +5,28 @@
 <div><b>Task:</b> <a href="/tasks/{{submission['task_id']}}">#{{submission['task_short']}} - {{submission['task_long']}}</a></div>
 <div style="margin-bottom: 1em"><b>Uploader:</b> {{submission['name']}}</div>
 
-<b>File Contents:</b>
+{% set maxlen_kib = 16 %}
+{% set maxlen = maxlen_kib*1024 %}
+{% set was_truncated = file_content.__len__() > maxlen %}
+<b>File Contents{% if was_truncated %} (truncated to {{maxlen_kib}}KiB){% endif %}:</b>
 <div style="border: 1px solid black; padding: 7px">
 <pre style="overflow: scroll;">
-{{file_content}}
+{{ file_content[:maxlen] + ("\n\n[... truncated]" if was_truncated else "") }}
 </pre>
 </div>
 
-<div style="margin-top: 0.5em">The submission generated the following output during execution:</div>
+<div style="margin-top: 0.5em">
+{% if submission["autograde_result"] %}
+Autograder said {{AutogradeStatus(submission["autograde_result"]).name}}.
+The submission generated the following output during execution:
+</div>
+<pre class="black" style="overflow: scroll;">{{"<no autograde output>" if submission["autograde_output"] == None else submission["autograde_output"]}}</pre>
+{% else %}
+Not autograded yet.
+{% if submission["autograde_output"] %}
+But there is autograde output!? Should not happen; anyway, here it is:
 <pre class="black" style="overflow: scroll;">{{submission["autograde_output"]}}</pre>
+{% endif %}
+{% endif %}
 
 {% endblock %}

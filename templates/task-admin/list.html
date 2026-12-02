@@ -51,7 +51,13 @@
 		<td>{{t["flags_received"]}}</td>
 		<td>{{t["full_points"]}} / {{t["grading_done"]}} / {{t["submissions_received"]}}</td>
 		<td>{{t["max_points"]}}</td>
-		<td>{%if is_admin() %}<form method="post" action="/taskadmin/delete"><input type="hidden" name="tasknum" value="{{t["task_id"]}}"><input type="submit" value="Task löschen" class="tum-btn"></form> <a style="margin: 4px" href="/taskadmin/edit/{{t["task_id"]}}" class="tum-btn">Edit</a> <a style="margin: 4px" href="/taskadmin/key/{{t["task_id"]}}" class="tum-btn">Flag Key</a>{% endif %}</td>
+		<td>
+			<a style="margin: 4px" href="/taskadmin/submissions/{{t["task_id"]}}" class="tum-btn">Submissions</a>
+			{%if is_admin() %}
+			<a style="margin: 4px" href="/taskadmin/edit/{{t["task_id"]}}" class="tum-btn">Edit</a>
+			<a style="margin: 4px" href="/taskadmin/key/{{t["task_id"]}}" class="tum-btn">Flag Key</a>
+			{% endif %}
+		</td>
 	</tr>
 {% endfor %}
 </table>

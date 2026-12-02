@@ -1,5 +1,6 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, send_file
 from .util import *
+from .autograde import AutogradeStatus
 import os
 
 bp = Blueprint("teaminfo", __name__, url_prefix="/teaminfo")
@@ -57,7 +58,7 @@ def submission_show(submission):
         WHERE s.id= ?""", (submission,))
     submission = cur.fetchone()
     file_content = open(submission['filepath'], "r", errors="replace").read()
-    return render_template("team-admin/show_submission.html", file_content=file_content, submission=submission)
+    return render_template("team-admin/show_submission.html", file_content=file_content, submission=submission, AutogradeStatus=AutogradeStatus)
 
 @bp.route("/<int:team_id>")
 @tutor_required
