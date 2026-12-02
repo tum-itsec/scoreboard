@@ -16,9 +16,12 @@
 		<th>Autograder</th>
 	</tr>
 
-
-
+{% set last = None %}
 {% for s in data %}
+	{% if last != None and last["team_id"] != s["team_id"] %}
+	<tr><td colspan="100%" style="padding: 0"><hr/></td></tr>
+	{% endif %}
+	{% set last = s %}
 	<tr>
 		<td><a href="/teaminfo/{{s["team_id"]}}">{{s["team"]}}</a></td>
 		<td>{{s["name"]}}</td>

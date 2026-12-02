@@ -247,7 +247,7 @@ def task_submissions(task_id):
     cur = get_db().cursor()
     task = cur.execute("select * from tasks where task_id = ?", (task_id,)).fetchone()
     cur.execute("""
-        select s.id as submission_id, s.*,
+        select s.id as submission_id, s.*, t.team_id,
         IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name,
         CASE WHEN t.teamname IS NULL THEN 'Team ' || t.team_id ELSE t.teamname END as team
         from task_submissions s
@@ -255,7 +255,7 @@ def task_submissions(task_id):
         left join team_members m on m.member_id = u.id
         left join teams t using (team_id)
         where task_id = ?
-        order by team_id, submission_time
+        order by t.team_id, submission_time
     """, (task_id,))
     return render_template("task-admin/submissions.html", data=cur.fetchall(), task=task, AutogradeStatus=AutogradeStatus)
 
