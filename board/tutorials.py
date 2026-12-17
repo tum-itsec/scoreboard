@@ -244,7 +244,7 @@ def tracking_edit(tracking_id):
             flash("Only the tutor that added the tracking is allowed to update it!")
         else:
             flash("Tracking successfully updated", category="success")
-        return redirect("/tutorials")
+        return redirect("/tutorials/list?filter=tutor")
 
     cur = get_db().cursor()
     cur.execute("""SELECT * FROM tutorium_attendance ta
@@ -285,4 +285,4 @@ def tracking_delete(tracking_id):
         flash("Only the tutor that created the tracking is allowed to delete it!")
     else:
         flash("Tracking successfully deleted", category="success")
-    return redirect("/tutorials")
+    return redirect("/tutorials/list?filter=tutor")
