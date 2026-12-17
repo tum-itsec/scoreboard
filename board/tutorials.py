@@ -72,6 +72,7 @@ def tracking_list():
     LEFT JOIN users u ON u.id = ta.tutor_id 
     """
     dbstring += filter_string
+    dbstring += " ORDER BY ta.tutorial_date DESC"
     cur.execute(dbstring, (filter_val,))
     
     tracking_infos = []
