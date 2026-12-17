@@ -15,7 +15,7 @@
 	{% for t in tutorial_infos %}
 	<tr>
 		<td>{{t["description"]}}</td>
-		<td>{% if t["average_attendance"] != None %}{{t["average_attendance"]}}{% else %}No tracking added{% endif %}</td>
+		<td>{% if t["average_attendance"] != None %}{{t["average_attendance"]|round(1)}}{% else %}No tracking added{% endif %}</td>
 		<td>{% if t["average_attendance"] != None %}{{t["nr_of_trackings"]}}{% else %}0{% endif %}</td>
 		<td><a href="/tutorials/list?filter=tutorium&tutorium_id={{t["tutorium_id"]}}" class="tum-btn">Details</a></td>
 	</tr>
