@@ -48,7 +48,7 @@ def list_records_for_user(user_id):
         record['user_id'] = session['user-id']
 
         # Check for overlaps
-        cur.execute("SELECT COUNT(*) FROM timesheet_records WHERE ((start <= :start AND :start < end) OR (start < :end AND :end <= end)) AND user_id = :user_id", record);
+        cur.execute("SELECT COUNT(*) FROM timesheet_records WHERE start < :end AND :start < end AND user_id = :user_id", record);
         if cur.fetchone()[0] != 0:
             return errmsg("The timespan of the new record overlaps with exisiting records!")
 

@@ -196,15 +196,10 @@ def update_presentation(presentation_id):
     params = {k: request.form[k] for k in ["task_id", "tutorium_id", "presentation_date", "comments"]}
     cur = get_db().cursor()
     cur.execute("SELECT tutor_id FROM task_presentations WHERE presentation_id=?", (presentation_id,))
-    tutor_id = cur.fetchone()[0]
+    tutor_id = fetchone_or_404(cur)[0]
     if not tutor_id == session["user-id"]:
         return False
 
-    date = request.form.get("presentation_date", "")
-    if not date:
-        flash("Please enter the date!")
-        return redirect("/presentations/edit/" + str(presentation_id))
-    params["presentation_date"] = date
     successful = request.form.get("successful", 0)
 
     sql = "UPDATE task_presentations SET {}, successful=:successful WHERE presentation_id=:presentation_id".format(",".join(f"{k}=:{k}" for k in params.keys()), successful, presentation_id)
@@ -218,6 +213,9 @@ def update_presentation(presentation_id):
 def presentation_edit(presentation_id):
     subject_query, subject_description = get_subject_query()
     if request.method == "POST":
+        if not request.form.get("presentation_date"):
+            flash("Please enter the date!")
+            return redirect(f"/presentations/edit/{presentation_id}")
         if not update_presentation(presentation_id):
             flash("Only the tutor that created the presentation is allowed to update it!")
         else:
@@ -229,7 +227,7 @@ def presentation_edit(presentation_id):
                     LEFT JOIN tasks ta USING(task_id)
                     LEFT JOIN tutorium USING(tutorium_id)
                     WHERE presentation_id=?""", (presentation_id,))
-    curvals = dict(cur.fetchone())
+    curvals = dict(fetchone_or_404(cur))
     curvals["prevDate"] = curvals["presentation_date"]
     cur.execute("SELECT * FROM tutorium")
     tutorials = [dict(i) for i in cur.fetchall()]
@@ -247,7 +245,7 @@ def presentation_edit(presentation_id):
 def delete_presentation(presentation_id):
     cur = get_db().cursor()
     cur.execute("SELECT tutor_id FROM task_presentations WHERE presentation_id=?", (presentation_id,))
-    tutor_id = cur.fetchone()[0]
+    tutor_id = fetchone_or_404(cur)[0]
     if not tutor_id == session["user-id"]:
         return False
 
@@ -271,7 +269,7 @@ def presentation_delete(presentation_id):
                     LEFT JOIN tasks ta USING(task_id)
                     LEFT JOIN tutorium tu USING(tutorium_id)
                     WHERE presentation_id=?""", (presentation_id,))
-    curvals = dict(cur.fetchone())
+    curvals = dict(fetchone_or_404(cur))
     curvals["prevDate"] = curvals["presentation_date"]
     cur.execute(f"{subject_query} WHERE subject_id=?", (curvals["team_id"],))
     subjects_result = cur.fetchone()
@@ -293,7 +291,7 @@ def unused_presentation():
         date = request.form.get("date", "")
         if not date:
             flash("Please enter the date!")
-            return redirect("/presentations/add")
+            return redirect("/presentations/add/unused")
         comments = request.form.get("comments", "").strip()
         success = 0
         cur.execute("""

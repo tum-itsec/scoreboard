@@ -16,7 +16,7 @@
 	<td>{{x.cnt}}</td>
 	<td>{{x.points}}</td>
 	<td><a href="/teaminfo?teams={{x.teams}}">{{x.cnt_no}}</a></td>
-<tr>
+</tr>
 {%endfor%}
 </table>
 
@@ -26,7 +26,7 @@
 	<table>
 		<tr>
 			<th>Tutorial Group</th>
-			<th colspan="3">Presentations</th>
+			<th colspan="4">Presentations</th>
 		</tr>
 		<tr>
 			<th></th>
@@ -37,7 +37,7 @@
 		</tr>
 	{% for e in x %} 
 		<tr>
-			<td><a href="/presentations/?week={{w}}&tutorium_id={{e.tutorium_id}}">{{e.tutorium}}</td>
+			<td><a href="/presentations/?week={{w}}&tutorium_id={{e.tutorium_id}}">{{e.tutorium}}</a></td>
 			<td>{{e.successful_cnt}}</td>
 			<td>{{e.failed_cnt}}</td>
 			<td>{{e.unused_cnt}}</td>

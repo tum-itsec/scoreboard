@@ -203,7 +203,11 @@ def add_tracking():
             flash("Please enter the date!")
             return redirect("/tutorials/add")
         comments = request.form.get("comments", "").strip()
-        attendance = request.form.get("attendance", 0)
+        attendance = request.form.get("attendance") or "0"
+        # Only digits allowed: rejects negative and decimal values
+        if not attendance.isdecimal():
+            flash("Please enter a valid attendance!")
+            return redirect("/tutorials/add")
 
         cur.execute("""
         INSERT INTO tutorium_attendance (tutorium_id, attendance, comments, tutor_id, tutorial_date) VALUES (?, ?, ?, ?, ?)
@@ -218,17 +222,12 @@ def add_tracking():
 
 def update_tracking(tracking_id):
     params = {k: request.form[k] for k in ["tutorium_id", "tutorial_date", "comments", "attendance"]}
+    params["attendance"] = params["attendance"] or "0"
     cur = get_db().cursor()
     cur.execute("SELECT tutor_id FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))
-    tutor_id = cur.fetchone()[0]
+    tutor_id = fetchone_or_404(cur)[0]
     if not tutor_id == session["user-id"]:
         return False
-
-    date = request.form.get("tutorial_date", "")
-    if not date:
-        flash("Please enter the date!")
-        return redirect("/tutorials/edit/" + str(tracking_id))
-    params["tutorial_date"] = date
 
     sql = "UPDATE tutorium_attendance SET {} WHERE tracking_id=:tracking_id".format(",".join(f"{k}=:{k}" for k in params.keys()), tracking_id)
     params["tracking_id"] = tracking_id
@@ -239,6 +238,12 @@ def update_tracking(tracking_id):
 @tutor_required
 def tracking_edit(tracking_id):
     if request.method == "POST":
+        if not request.form.get("tutorial_date"):
+            flash("Please enter the date!")
+            return redirect(f"/tutorials/edit/{tracking_id}")
+        if not (request.form.get("attendance") or "0").isdecimal():
+            flash("Please enter a valid attendance!")
+            return redirect(f"/tutorials/edit/{tracking_id}")
         if not update_tracking(tracking_id):
             flash("Only the tutor that added the tracking is allowed to update it!")
         else:
@@ -249,7 +254,7 @@ def tracking_edit(tracking_id):
     cur.execute("""SELECT * FROM tutorium_attendance ta
                     LEFT JOIN tutorium USING(tutorium_id)
                     WHERE tracking_id=?""", (tracking_id,))
-    curvals = dict(cur.fetchone())
+    curvals = dict(fetchone_or_404(cur))
     curvals["prevDate"] = curvals["tutorial_date"]
     cur.execute("SELECT * FROM tutorium")
     tutorials = [dict(i) for i in cur.fetchall()]
@@ -270,7 +275,7 @@ def tracking_edit(tracking_id):
 def delete_tracking(tracking_id):
     cur = get_db().cursor() 
     cur.execute("SELECT tutor_id FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))
-    tutor_id = cur.fetchone()[0]
+    tutor_id = fetchone_or_404(cur)[0]
     if not tutor_id == session["user-id"]:
         return False
     cur.execute("DELETE FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))
