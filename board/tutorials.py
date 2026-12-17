@@ -203,7 +203,11 @@ def add_tracking():
             flash("Please enter the date!")
             return redirect("/tutorials/add")
         comments = request.form.get("comments", "").strip()
-        attendance = request.form.get("attendance", 0)
+        attendance = request.form.get("attendance") or "0"
+        # Only digits allowed: rejects negative and decimal values
+        if not attendance.isdecimal():
+            flash("Please enter a valid attendance!")
+            return redirect("/tutorials/add")
 
         cur.execute("""
         INSERT INTO tutorium_attendance (tutorium_id, attendance, comments, tutor_id, tutorial_date) VALUES (?, ?, ?, ?, ?)
@@ -218,6 +222,7 @@ def add_tracking():
 
 def update_tracking(tracking_id):
     params = {k: request.form[k] for k in ["tutorium_id", "tutorial_date", "comments", "attendance"]}
+    params["attendance"] = params["attendance"] or "0"
     cur = get_db().cursor()
     cur.execute("SELECT tutor_id FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))
     tutor_id = fetchone_or_404(cur)[0]
@@ -235,6 +240,9 @@ def tracking_edit(tracking_id):
     if request.method == "POST":
         if not request.form.get("tutorial_date"):
             flash("Please enter the date!")
+            return redirect(f"/tutorials/edit/{tracking_id}")
+        if not (request.form.get("attendance") or "0").isdecimal():
+            flash("Please enter a valid attendance!")
             return redirect(f"/tutorials/edit/{tracking_id}")
         if not update_tracking(tracking_id):
             flash("Only the tutor that added the tracking is allowed to update it!")
