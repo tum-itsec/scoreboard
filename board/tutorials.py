@@ -220,7 +220,7 @@ def update_tracking(tracking_id):
     params = {k: request.form[k] for k in ["tutorium_id", "tutorial_date", "comments", "attendance"]}
     cur = get_db().cursor()
     cur.execute("SELECT tutor_id FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))
-    tutor_id = cur.fetchone()[0]
+    tutor_id = fetchone_or_404(cur)[0]
     if not tutor_id == session["user-id"]:
         return False
 
@@ -246,7 +246,7 @@ def tracking_edit(tracking_id):
     cur.execute("""SELECT * FROM tutorium_attendance ta
                     LEFT JOIN tutorium USING(tutorium_id)
                     WHERE tracking_id=?""", (tracking_id,))
-    curvals = dict(cur.fetchone())
+    curvals = dict(fetchone_or_404(cur))
     curvals["prevDate"] = curvals["tutorial_date"]
     cur.execute("SELECT * FROM tutorium")
     tutorials = [dict(i) for i in cur.fetchall()]
@@ -267,7 +267,7 @@ def tracking_edit(tracking_id):
 def delete_tracking(tracking_id):
     cur = get_db().cursor() 
     cur.execute("SELECT tutor_id FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))
-    tutor_id = cur.fetchone()[0]
+    tutor_id = fetchone_or_404(cur)[0]
     if not tutor_id == session["user-id"]:
         return False
     cur.execute("DELETE FROM tutorium_attendance WHERE tracking_id=?", (tracking_id,))

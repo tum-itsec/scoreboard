@@ -4,7 +4,7 @@ import sqlite3
 import os
 import time
 import re
-from flask import session, g, redirect, flash, current_app, request
+from flask import session, g, redirect, flash, current_app, request, abort
 import binascii
 import struct
 import enum
@@ -97,6 +97,13 @@ def get_db():
             db = BenchmarkingWrapper(db, bm_conf_db)
         g._database = db
     return db
+
+def fetchone_or_404(cur):
+    # For pages of a single entry: show "not found" instead of crashing if it doesn't exist
+    row = cur.fetchone()
+    if row is None:
+        abort(404)
+    return row
 
 def get_team_from_db():
     return user_to_team(session['user-id'])
