@@ -15,9 +15,16 @@
 	</div><br><br>
 	Task:<br>
 	<select name="task_id">
-		{% for t in tasks %}
-		<option value="{{t["task_id"]}}">{{t["task_short"]}} - {{t["task_long"]}}</option>
-		{% endfor %}
+		<optgroup label="Deadline passed">
+			{% for t in tasks if t["due_date"] <= now %}
+			<option value="{{t["task_id"]}}">{{t["task_short"]}} - {{t["task_long"]}}</option>
+			{% endfor %}
+		</optgroup>
+		<optgroup label="Deadline upcoming">
+			{% for t in tasks if t["due_date"] > now %}
+			<option value="{{t["task_id"]}}">{{t["task_short"]}} - {{t["task_long"]}}</option>
+			{% endfor %}
+		</optgroup>
 	</select>
 	<br><br>
 	Tutorium:<br>
