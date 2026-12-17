@@ -200,11 +200,6 @@ def update_presentation(presentation_id):
     if not tutor_id == session["user-id"]:
         return False
 
-    date = request.form.get("presentation_date", "")
-    if not date:
-        flash("Please enter the date!")
-        return redirect("/presentations/edit/" + str(presentation_id))
-    params["presentation_date"] = date
     successful = request.form.get("successful", 0)
 
     sql = "UPDATE task_presentations SET {}, successful=:successful WHERE presentation_id=:presentation_id".format(",".join(f"{k}=:{k}" for k in params.keys()), successful, presentation_id)
@@ -218,6 +213,9 @@ def update_presentation(presentation_id):
 def presentation_edit(presentation_id):
     subject_query, subject_description = get_subject_query()
     if request.method == "POST":
+        if not request.form.get("presentation_date"):
+            flash("Please enter the date!")
+            return redirect(f"/presentations/edit/{presentation_id}")
         if not update_presentation(presentation_id):
             flash("Only the tutor that created the presentation is allowed to update it!")
         else:

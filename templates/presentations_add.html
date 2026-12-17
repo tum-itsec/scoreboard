@@ -68,7 +68,7 @@
 	</select>
 	<br><br>
 	Current Date: {{data["presentation_date"]}}<br>
-	New Date:<br><input type="date" name="presentation_date" value={{data["prevDate"]}}><br><br>
+	New Date:<br><input type="date" required name="presentation_date" value={{data["prevDate"]}}><br><br>
 	
 	{% if data["teamname"] != None %}
 	<input id="successful" type="checkbox" name="successful" value=1 {% if data["successful"] == 1 %} checked {% endif %}>

@@ -40,7 +40,7 @@
 	Attendance:<br><input type="number" name="attendance" value={{data["attendance"]}}>
 	<br><br>
 	Current Date: {{data["tutorial_date"]}}<br>
-	New Date:<br><input type="date" name="tutorial_date" value={{data["prevDate"]}}><br><br>
+	New Date:<br><input type="date" required name="tutorial_date" value={{data["prevDate"]}}><br><br>
 	Comments:<br>
 	<textarea name="comments" style="width:95%;max-width:500px;height:350px">{% if not data["comments"] == None %}{{data["comments"]}}{% endif %}</textarea>
 	<br><br>

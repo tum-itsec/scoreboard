@@ -224,12 +224,6 @@ def update_tracking(tracking_id):
     if not tutor_id == session["user-id"]:
         return False
 
-    date = request.form.get("tutorial_date", "")
-    if not date:
-        flash("Please enter the date!")
-        return redirect("/tutorials/edit/" + str(tracking_id))
-    params["tutorial_date"] = date
-
     sql = "UPDATE tutorium_attendance SET {} WHERE tracking_id=:tracking_id".format(",".join(f"{k}=:{k}" for k in params.keys()), tracking_id)
     params["tracking_id"] = tracking_id
     cur.execute(sql, params)
@@ -239,6 +233,9 @@ def update_tracking(tracking_id):
 @tutor_required
 def tracking_edit(tracking_id):
     if request.method == "POST":
+        if not request.form.get("tutorial_date"):
+            flash("Please enter the date!")
+            return redirect(f"/tutorials/edit/{tracking_id}")
         if not update_tracking(tracking_id):
             flash("Only the tutor that added the tracking is allowed to update it!")
         else:
