@@ -76,8 +76,8 @@ def presentations():
     LEFT JOIN tasks ts USING(task_id)
     LEFT JOIN tutorium tu USING(tutorium_id)
     {filter_sql}
-    ORDER BY tp.team_id, tp.task_id
-    """)
+    ORDER BY tp.tutor_id = ? DESC, tp.presentation_date DESC
+    """, (session["user-id"],))
     
     all_presentations = [dict(i) for i in cur.fetchall()]
     held_presentations = [i for i in all_presentations if i["team_id"] is not None]
