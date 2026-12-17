@@ -1,7 +1,18 @@
+import datetime
+import time
 from flask import Blueprint, render_template, request, current_app
 from .util import *
 
 bp = Blueprint("presentations", __name__, url_prefix="/presentations")
+
+# Tasks for the add forms: most recently passed deadline first, then the tasks
+# that are still running (next deadline first)
+TASKS_BY_DEADLINE_QUERY = """
+    SELECT * FROM tasks
+    ORDER BY
+        due_date > unixepoch('now'),
+        CASE WHEN due_date <= unixepoch('now') THEN -due_date ELSE due_date END
+"""
 
 
 # Use the config to determine what team_id in the presentations table should refer
@@ -65,8 +76,8 @@ def presentations():
     LEFT JOIN tasks ts USING(task_id)
     LEFT JOIN tutorium tu USING(tutorium_id)
     {filter_sql}
-    ORDER BY tp.team_id, tp.task_id
-    """)
+    ORDER BY tp.tutor_id = ? DESC, tp.presentation_date DESC
+    """, (session["user-id"],))
     
     all_presentations = [dict(i) for i in cur.fetchall()]
     held_presentations = [i for i in all_presentations if i["team_id"] is not None]
@@ -185,11 +196,11 @@ def add_presentation():
     cur = get_db().cursor()
     cur.execute("SELECT * FROM tutorium ORDER BY tutor_id=? DESC NULLS LAST, tutorium_id ASC", (session['user-id'],))
     tutorials = [dict(i) for i in cur.fetchall()]
-    cur.execute("SELECT * FROM tasks ORDER BY order_num")
+    cur.execute(TASKS_BY_DEADLINE_QUERY)
     tasks = [dict(i) for i in cur.fetchall()]
     cur.execute(subject_query)
     teams = [{"key": k[0], "value": k[1]} for k in cur.fetchall()]
-    return render_template("presentations_add.html", tutorials=tutorials, tasks=tasks, teams=teams, edit=False, data=None, subject_description=subject_description)
+    return render_template("presentations_add.html", tutorials=tutorials, tasks=tasks, teams=teams, edit=False, data=None, subject_description=subject_description, today=datetime.date.today().isoformat(), now=time.time())
 
 
 def update_presentation(presentation_id):
@@ -304,6 +315,6 @@ def unused_presentation():
     cur = get_db().cursor()
     cur.execute("SELECT * FROM tutorium ORDER BY tutor_id=? DESC NULLS LAST, tutorium_id ASC", (session['user-id'],))
     tutorials = [dict(i) for i in cur.fetchall()]
-    cur.execute("SELECT * FROM tasks ORDER BY order_num")
+    cur.execute(TASKS_BY_DEADLINE_QUERY)
     tasks = [dict(i) for i in cur.fetchall()]
-    return render_template("presentations_unused.html", tutorials=tutorials, tasks=tasks)
+    return render_template("presentations_unused.html", tutorials=tutorials, tasks=tasks, today=datetime.date.today().isoformat(), now=time.time())
