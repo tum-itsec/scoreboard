@@ -293,7 +293,7 @@ def unused_presentation():
         date = request.form.get("date", "")
         if not date:
             flash("Please enter the date!")
-            return redirect("/presentations/add")
+            return redirect("/presentations/add/unused")
         comments = request.form.get("comments", "").strip()
         success = 0
         cur.execute("""
