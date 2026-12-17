@@ -213,7 +213,7 @@ def add_tracking():
     cur = get_db().cursor()
     cur.execute("SELECT * FROM tutorium ORDER BY tutor_id=? DESC NULLS LAST, tutorium_id ASC", (session['user-id'],))
     tutorials = [dict(i) for i in cur.fetchall()]
-    return render_template("tutorials_tracking_add.html", tutorials=tutorials, edit=False)
+    return render_template("tutorials_tracking_add.html", tutorials=tutorials, edit=False, today=datetime.date.today().isoformat())
 
 
 def update_tracking(tracking_id):

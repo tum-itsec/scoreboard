@@ -1,3 +1,4 @@
+import datetime
 from flask import Blueprint, render_template, request, current_app
 from .util import *
 
@@ -189,7 +190,7 @@ def add_presentation():
     tasks = [dict(i) for i in cur.fetchall()]
     cur.execute(subject_query)
     teams = [{"key": k[0], "value": k[1]} for k in cur.fetchall()]
-    return render_template("presentations_add.html", tutorials=tutorials, tasks=tasks, teams=teams, edit=False, data=None, subject_description=subject_description)
+    return render_template("presentations_add.html", tutorials=tutorials, tasks=tasks, teams=teams, edit=False, data=None, subject_description=subject_description, today=datetime.date.today().isoformat())
 
 
 def update_presentation(presentation_id):
@@ -306,4 +307,4 @@ def unused_presentation():
     tutorials = [dict(i) for i in cur.fetchall()]
     cur.execute("SELECT * FROM tasks ORDER BY order_num")
     tasks = [dict(i) for i in cur.fetchall()]
-    return render_template("presentations_unused.html", tutorials=tutorials, tasks=tasks)
+    return render_template("presentations_unused.html", tutorials=tutorials, tasks=tasks, today=datetime.date.today().isoformat())
