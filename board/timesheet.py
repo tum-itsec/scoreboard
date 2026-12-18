@@ -59,7 +59,7 @@ def list_records_for_user(user_id):
                 FROM timesheet_records 
                 LEFT JOIN timesheet_tasks USING(tasktype_id)
                 WHERE user_id=?
-                ORDER BY start""", (user_id,))
+                ORDER BY start DESC""", (user_id,))
     recs = [dict(x) for x in cur.fetchall()]
 
     # Sum up hours

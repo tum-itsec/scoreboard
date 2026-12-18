@@ -11,11 +11,6 @@
 		<th>Description</th>
 		<th></th>
 	</tr>
-	<tbody id="tasks">
-	</tbody>
-	<tr>
-		<td id="errmsg" colspan="6" style="display: none; border: 0; border-radius:5px; color: white; padding: 8px 12px; background-color: #aa0000"></td>
-	</tr>
 	{% if not admin_mode %}
 	<tr>
 		<td><input type="date"></td>
@@ -26,6 +21,11 @@
 		<td><button id="add-task-btn" class="tum-btn">Add</button></td>
 	</tr>
 	{% endif %}
+	<tr>
+		<td id="errmsg" colspan="6" style="display: none; border: 0; border-radius:5px; color: white; padding: 8px 12px; background-color: #aa0000"></td>
+	</tr>
+	<tbody id="tasks">
+	</tbody>
 </table>
 
 <template id="new-row">
