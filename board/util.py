@@ -150,12 +150,14 @@ def current_user_verifier(task):
 def compute_verifier(task, user_id):
     team_id = user_to_team(user_id)
     if team_id:
-        kind = 1
-        id = team_id
+        return team_verifier(task, team_id)
     else:
-        kind = 2
-        id = user_id
-    return compute_verifier_internal(task["flag_key"], kind, id)
+        return user_verifier(task, user_id)
+
+def team_verifier(task, team_id):
+    return compute_verifier_internal(task["flag_key"], 1, team_id)
+def user_verifier(task, user_id):
+    return compute_verifier_internal(task["flag_key"], 2, user_id)
 
 def compute_verifier_internal(flag_key, kind, id):
     derived_key = hashlib.sha512(b"verify" + flag_key).digest()[:16]

@@ -259,6 +259,32 @@ def task_submissions(task_id):
     """, (task_id,))
     return render_template("task-admin/submissions.html", data=cur.fetchall(), task=task, AutogradeStatus=AutogradeStatus)
 
+@bp.get("/codes/<int:task_id>")
+@admin_required
+def task_codes(task_id):
+    cur = get_db().cursor()
+    task = cur.execute("select * from tasks where task_id = ?", (task_id,)).fetchone()
+    teams = cur.execute("""
+        select t.*,
+        group_concat(IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname), ', ') as members,
+        CASE WHEN t.teamname IS NULL THEN 'Team ' || t.team_id ELSE t.teamname END as team
+        from teams t
+        left join team_members m using (team_id)
+        left join users u on u.id = m.member_id
+        where t.deleted is null
+        group by t.team_id
+        order by t.team_id
+    """).fetchall()
+    users = cur.execute("""
+        select *, u.id as user_id,
+        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name,
+        CASE WHEN t.teamname IS NULL THEN 'Team ' || t.team_id ELSE t.teamname END as team
+        from users u
+        left join team_members m on m.member_id = u.id
+        left join teams t using (team_id)
+    """).fetchall()
+    return render_template("task-admin/codes.html", task=task, teams=teams, users=users, team_verifier=team_verifier, user_verifier=user_verifier)
+
 @bp.route("/delete", methods=["POST"])
 @admin_required
 def task_delete():
