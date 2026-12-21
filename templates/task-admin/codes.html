@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block addheader %}
+<link rel="stylesheet" href="/static/flatpickr.min.css">
+<script src="/static/flatpickr.min.js"></script>
+{% endblock %}
+{% block content %}
+<a href="/taskadmin/submissions/{{task["task_id"]}}" class="tum-btn">Submissions</a>
+<h2>Codes for task #{{task["task_short"]}} {{task["task_long"]}}</h2>
+
+<h3>Per team</h3>
+<div style="overflow: auto">
+<table style="margin-top: 20px">
+	<tr>
+		<th>#</th>
+		<th>Team</th>
+		<th>Members</th>
+		<th>Code</th>
+	</tr>
+
+{% for t in teams %}
+	<tr>
+		<td><a href="/teaminfo/{{t["team_id"]}}">{{t["team_id"]}}</a></td>
+		<td><a href="/teaminfo/{{t["team_id"]}}">{{t["team"]}}</a></td>
+		<td>{{t["members"]}}</td>
+		<td><a href="{{task["url"].replace("{{CODE}}", team_verifier(task, t["team_id"]))}}"><tt>{{team_verifier(task, t["team_id"])}}</tt></a></td>
+	</tr>
+{% endfor %}
+</table>
+</div>
+
+<h3>Per user (not valid anymore after user joined team)</h3>
+<div style="overflow: auto">
+<table style="margin-top: 20px">
+	<tr>
+		<th>#</th>
+		<th>User</th>
+		<th>Team #</th>
+		<th>Team</th>
+		<th>Code</th>
+	</tr>
+
+{% for u in users %}
+	<tr>
+		<td>{{u["user_id"]}}</td>
+		<td>{{u["name"]}}</td>
+		{% if u["team_id"] %}
+		<td><a href="/teaminfo/{{u["team_id"]}}">{{u["team_id"]}}</a></td>
+		<td><a href="/teaminfo/{{u["team_id"]}}">{{u["team"]}}</a></td>
+		{% else %}
+		<td></td><td></td>
+		{% endif %}
+		<td><a href="{{task["url"].replace("{{CODE}}", user_verifier(task, u["user_id"]))}}"><tt>{{user_verifier(task, u["user_id"])}}</tt></a></td>
+	</tr>
+{% endfor %}
+</table>
+</div>
+
+{% endblock %}

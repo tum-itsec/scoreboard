@@ -1,9 +1,10 @@
-	{% extends "base.html" %}
+{% extends "base.html" %}
 {% block addheader %}
 <link rel="stylesheet" href="/static/flatpickr.min.css">
 <script src="/static/flatpickr.min.js"></script>
 {% endblock %}
 {% block content %}
+<a href="/taskadmin/codes/{{task["task_id"]}}" class="tum-btn">Codes / URLs</a>
 <h2>Submissions for task #{{task["task_short"]}} {{task["task_long"]}}</h2>
 
 <div style="overflow: auto">
