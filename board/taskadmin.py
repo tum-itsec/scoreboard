@@ -10,6 +10,7 @@ import zipfile
 import time
 import markdown
 import subprocess
+from .autograde import AutogradeStatus
 
 markdown_exts = ["markdown.extensions.tables", "markdown.extensions.fenced_code", "markdown.extensions.footnotes", "markdown.extensions.codehilite"]
 try:
@@ -67,6 +68,8 @@ def insert_or_update_task(task_id=None):
     if task_id:
         params["task_id"] = task_id
 
+    if not os.path.exists("tasks"):
+        os.mkdir("tasks")
     final_path = os.path.join("tasks", request.form["task_short"])
 
     if "fileupload" in request.files and request.files["fileupload"].filename:
@@ -131,7 +134,9 @@ def task_key(task_id):
 @admin_required
 def task_dl(path):
     print(path)
-    return send_from_directory("tasks", path, as_attachment=True)
+    # realpath because flask interprets this as relative to root directory,
+    # but we want it relative to current working directory
+    return send_from_directory(os.path.realpath("tasks"), path, as_attachment=True)
 
 @bp.route("/create", methods=["GET", "POST"])
 @admin_required
@@ -235,11 +240,32 @@ def download_submissions():
                 except FileNotFoundError:
                     print(f["filepath"], "not found")
         return send_file(tmpzip.name, as_attachment=True, download_name="submissions.zip")
-        #return send_from_directory(directory="submissions", filename=filename)
+
+@bp.get("/submissions/<int:task_id>")
+@tutor_required
+def task_submissions(task_id):
+    cur = get_db().cursor()
+    task = cur.execute("select * from tasks where task_id = ?", (task_id,)).fetchone()
+    cur.execute("""
+        select s.id as submission_id, s.*, t.team_id,
+        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name,
+        CASE WHEN t.teamname IS NULL THEN 'Team ' || t.team_id ELSE t.teamname END as team
+        from task_submissions s
+        left join users u on u.id = s.user_id
+        left join teams t on t.team_id = s.team_id
+        where task_id = ?
+        order by t.team_id, submission_time
+    """, (task_id,))
+    return render_template("task-admin/submissions.html", data=cur.fetchall(), task=task, AutogradeStatus=AutogradeStatus)
 
 @bp.route("/delete", methods=["POST"])
 @admin_required
 def task_delete():
+    if request.form.get("confirm", "") != "delete":
+        flash("Deletion needs to be confirmed!", "error")
+        # semi-open redirect... that's okay since we're csrf-safe (hopefully)
+        return redirect(f"/taskadmin/edit/{request.form['tasknum']}")
+
     cur = get_db().cursor()
     cur.execute("SELECT COUNT(*) FROM flag_submissions WHERE task_id=?", (request.form["tasknum"],))
     if cur.fetchone()[0] > 0:

@@ -1,5 +1,7 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, send_file
 from .util import *
+from .autograde import AutogradeStatus
+import os
 
 bp = Blueprint("teaminfo", __name__, url_prefix="/teaminfo")
 
@@ -37,9 +39,9 @@ def submission_dl(submission):
     cur = get_db().cursor()
     cur.execute("SELECT * FROM task_submissions s WHERE id= ?", (submission,))
     submission = cur.fetchone()
-    # We manually open the file instead of passing the path to send_file
-    # because Flask / Werkzeug will try to read from app root instead of cwd
-    return send_file(open(submission['filepath'], "rb"), as_attachment=True, download_name=submission['original_name'])
+    # realpath because flask interprets this as relative to root directory,
+    # but we want it relative to current working directory
+    return send_file(os.path.realpath(submission['filepath']), as_attachment=True, download_name=submission['original_name'])
 
 @bp.route("/show/<int:submission>")
 @tutor_required
@@ -48,7 +50,8 @@ def submission_show(submission):
     cur.execute("""
         SELECT *, 
         CASE WHEN tt.teamname IS NULL THEN 'Team ' || tt.team_id ELSE tt.teamname END as team,
-        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name
+        IIF(u.displayname IS NOT NULL, u.displayname, u.vorname || ' ' || u.nachname) as name,
+        strftime('%d.%m.%Y %H:%M', submission_time, 'unixepoch', 'localtime') AS submission_time_formatted
         FROM task_submissions s 
         LEFT JOIN tasks t USING(task_id)
         LEFT JOIN teams tt USING(team_id)
@@ -56,7 +59,7 @@ def submission_show(submission):
         WHERE s.id= ?""", (submission,))
     submission = cur.fetchone()
     file_content = open(submission['filepath'], "r", errors="replace").read()
-    return render_template("team-admin/show_submission.html", file_content=file_content, submission=submission)
+    return render_template("team-admin/show_submission.html", file_content=file_content, submission=submission, AutogradeStatus=AutogradeStatus)
 
 @bp.route("/<int:team_id>")
 @tutor_required

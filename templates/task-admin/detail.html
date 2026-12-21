@@ -35,5 +35,13 @@
 	<input class="tum-btn" style="margin-top:10px" type="submit" value="{% if edit %}Änderungen übernehmen{% else %}Task anlegen{% endif %}"><br>
 </form>
 
+{%if edit %}
+	<br><form method="post" action="/taskadmin/delete">
+		<input type="text" name="confirm" placeholder="type &quot;delete&quot; to confirm">
+		<input type="hidden" name="tasknum" value="{{data["task_id"]}}">
+		<input type="submit" value="Task löschen" class="tum-btn">
+	</form>
+{% endif %}
+
 <script src="/static/task-admin-detail.js"></script>
 {% endblock %}
