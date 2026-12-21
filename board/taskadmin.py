@@ -252,8 +252,7 @@ def task_submissions(task_id):
         CASE WHEN t.teamname IS NULL THEN 'Team ' || t.team_id ELSE t.teamname END as team
         from task_submissions s
         left join users u on u.id = s.user_id
-        left join team_members m on m.member_id = u.id
-        left join teams t using (team_id)
+        left join teams t on t.team_id = s.team_id
         where task_id = ?
         order by t.team_id, submission_time
     """, (task_id,))
