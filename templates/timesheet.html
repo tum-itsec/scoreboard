@@ -36,9 +36,10 @@
 		<td data-bind="tasktype_desc"></td>
 		<td data-bind="notes"></td>
 		<td>{% if admin_mode %}
-				<button class="tum-btn">Approve</button>
+				<button class="tum-btn action-btn">Approve</button>
 			{% else %}
-				<button class="tum-btn">Delete</button>
+				<button class="tum-btn action-btn">Delete</button>
+				<button class="tum-btn copy-btn" title="Copy into the form above, one week later (Ctrl+click: add it right away)">Copy +7d</button>
 			{% endif %}
 		</td>
 	</tr>
