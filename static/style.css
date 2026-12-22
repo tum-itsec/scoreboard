@@ -80,6 +80,21 @@ footer > a {
 	font-family: Cantarell, sans-serif;
 }
 
+/* Timesheet: small copy button, only shown on the record under the mouse */
+#tasks .copy-btn {
+	padding: 3px 6px;
+	font-size: 0.8em;
+	background-color: white;
+	color: rgb(48,112,179);
+	border: 1px solid rgb(48,112,179);
+}
+
+@media (hover: hover) {
+	#tasks tr:not(:hover):not(:focus-within) .copy-btn {
+		visibility: hidden;
+	}
+}
+
 .login > .tum-btn {
 	display: block;
 	padding:15px;

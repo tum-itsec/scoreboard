@@ -55,11 +55,11 @@ def list_records_for_user(user_id):
         cur.execute("INSERT INTO timesheet_records (start, end, tasktype_id, notes, user_id, created, approved) VALUES (:start, :end, :tasktype_id, :notes, :user_id, unixepoch(), NULL)", record)
 
     # Fall through. List all records in the response
-    cur.execute("""SELECT timerecord_id, start, end, strftime("%W", start) as week, tasktype_desc, notes, CASE approved WHEN 1 THEN 1 ELSE 0 END as approved
+    cur.execute("""SELECT timerecord_id, start, end, strftime("%W", start) as week, tasktype_id, tasktype_desc, notes, CASE approved WHEN 1 THEN 1 ELSE 0 END as approved
                 FROM timesheet_records 
                 LEFT JOIN timesheet_tasks USING(tasktype_id)
                 WHERE user_id=?
-                ORDER BY start""", (user_id,))
+                ORDER BY start DESC""", (user_id,))
     recs = [dict(x) for x in cur.fetchall()]
 
     # Sum up hours
