@@ -93,7 +93,7 @@ def overview():
     tasktypes = cur.fetchall();
     for r in tasktypes:
         print(dict(r))
-    return render_template("timesheet.html", admin_mode=False, tasktypes=tasktypes)
+    return render_template("timesheet.html", admin_mode=False, tasktypes=tasktypes, today=datetime.date.today().isoformat())
 
 @bp.route("/admin")
 @admin_required

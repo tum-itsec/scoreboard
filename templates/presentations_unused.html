@@ -5,9 +5,16 @@
 <form action="/presentations/add/unused" method="post">
 	Missed Task:<br>
 	<select name="task_id">
-		{% for t in tasks %}
-		<option value="{{t["task_id"]}}">{{t["task_short"]}} - {{t["task_long"]}}</option>
-		{% endfor %}
+		<optgroup label="Deadline passed">
+			{% for t in tasks if t["due_date"] <= now %}
+			<option value="{{t["task_id"]}}">{{t["task_short"]}} - {{t["task_long"]}}</option>
+			{% endfor %}
+		</optgroup>
+		<optgroup label="Deadline upcoming">
+			{% for t in tasks if t["due_date"] > now %}
+			<option value="{{t["task_id"]}}">{{t["task_short"]}} - {{t["task_long"]}}</option>
+			{% endfor %}
+		</optgroup>
 	</select>
 	<br><br>
 	Tutorium:<br>
@@ -17,7 +24,7 @@
 		{% endfor %}
 	</select>
 	<br><br>
-	Date:<br><input type="date" name="date">
+	Date:<br><input type="date" required name="date" value="{{ today }}">
 	<br><br>
 	Comments:<br>
 	<textarea name="comments" style="width:100%; max-width: 500px; height:350px"></textarea>

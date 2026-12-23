@@ -13,7 +13,7 @@
 	</tr>
 	{% if not admin_mode %}
 	<tr>
-		<td><input type="date"></td>
+		<td><input type="date" value="{{ today }}"></td>
 		<td><input type="time" style="width: 100px" placeholder="Start"></td>
 		<td><input type="time" style="width: 100px" placeholder="End"></td>
 		<td><select>{% for r in tasktypes %}<option value="{{r.tasktype_id}}">{{r.tasktype_desc}}</option>{%endfor%}</select></td>
