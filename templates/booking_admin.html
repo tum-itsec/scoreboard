@@ -31,7 +31,7 @@
 			<th>Booker</th>
 			<th>Task solved?</th>
 			<th>Attendance</th>
-			<th>Plannend</th>
+			<th>Planned</th>
 			<th>Successful</th>
 			<th>Failed</th>
 			<th></th>
@@ -41,13 +41,11 @@
 			<td>{{s.task_short}}</td>
 			<td>{{s.task_long}}</td>
 			<td>{{s.booker}}</td>
-			<td>{%if s.task_solved %}<a href="/teaminfo/{{s.task_solved}}"><i class="fas fa-check"></a></i>{%endif%}</td>
+			<td>{%if s.task_solved %}<a href="/teaminfo/{{s.task_solved}}"><i class="fas fa-check"></i></a>{%endif%}</td>
 			<td>{{s.attendance}}</td>
 			<td>{{s.approved_presentations}}</td>
 			<td>{{s.presentations_success}}</td>
 			<td>{{s.presentations_failed}}</td>
-			<td></td>
-			<td></td>
 			<td>
 				{%if state_tuts[(s.tutorium_id, s.task_id)] == 0 %}
 				<form method="post" action="./approve" style="display:inline">
@@ -73,7 +71,7 @@
 	{% endfor %}
 	</table>
 </div>
-<script src="/static/sortable.js"></script>
 {% endfor %}
+<script src="/static/sortable.js"></script>
 {% endblock %}
 
