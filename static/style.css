@@ -1,7 +1,7 @@
 body {
 	font-family: helvetica, sans-serif;
 	color: rgb(51, 51, 51);
-	margin: 15px;
+	/*margin: 15px;*/
 	box-sizing: border-box;
 }
 
@@ -103,7 +103,7 @@ footer > a {
 nav {
 	width: 200px;
 	float: left;
-	margin-left: 20px;
+	/*margin-left: 20px;*/
 	margin-right: 20px;
 }
 
@@ -126,8 +126,10 @@ nav a:hover {
 }
 
 html {
-	max-width: 1600px;
-	margin: 0px auto;
+  /*
+	 * max-width: 1600px;
+	 * margin: 0px auto;
+   */
 }
 
 main {

@@ -11,13 +11,11 @@
 	</head>
 	<body>
 
-		<div style="color: #3070b3; text-align:right">
+		<div style="color: #3070b3; float: right">
 			signed in as {{session["user-displayname"]}} ({{session["user-matrikel"]}})
+		  <img style="margin-left: 5px; width: 80px; float: right" src="/static/tum.svg">
 		</div>
-		<div>
-		<img style="margin: 15px 0px; width: 80px;float:right" src="/static/tum.svg">
-		</div>
-		<h1>{{board_title}}</h1>
+		<h1 style="margin-top: 0px">{{board_title}}</h1>
 
 		<div id="navtoggle"><button>Menu</button></div>
 
